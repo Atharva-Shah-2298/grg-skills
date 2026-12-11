@@ -133,6 +133,8 @@ graph TD
 
 ## Install
 
+You need `git`, and Claude Code or omp. Optional: `gh` (for `pr-submit`), conda (`python-env` offers its envs), Python 3.9+ with `pyyaml` (only to run `scripts/check_skills.py`). The steps are identical on macOS, Linux and Windows (PowerShell, Git Bash or WSL).
+
 Claude Code:
 
 ```
@@ -143,40 +145,69 @@ claude plugin install grg-fury@grg-skills --scope project   # inside a FURY chec
 
 omp: the same commands with `omp plugin ...`.
 
-Claude Code shows skills as `grg-core:<name>`; omp keeps bare names unless two names collide.
+Update later with `omp plugin upgrade` (Claude Code: `claude plugin marketplace update grg-skills`, then `claude plugin update grg-core@grg-skills`). Claude Code shows skills as `grg-core:<name>`; omp keeps bare names unless two names collide.
 
-## Develop the skills locally
+Check it worked: open the tool in a checkout and ask "which project rules apply". `project` answers `Project: <name> (<profile>.md)`; a repo without its own profile answers `generic.md`.
 
-- omp: list these in `skills.customDirectories` of `~/.omp/agent/config.yml`:
+## Use
 
-  ```yaml
-  skills:
-    customDirectories:
-      - <repo>/plugins/grg-core/skills
-      - <repo>/plugins/grg-core/skills/develop
-      - <repo>/plugins/grg-core/skills/review
-      - <repo>/plugins/grg-core/skills/pr-prepare
-      - <repo>/plugins/grg-fury/skills
-  ```
+Ask in plain words; each skill's `description` says when it triggers, and Claude Code also lists them as `/grg-core:<name>`. Start with `develop` for code changes and `review` before a PR.
 
-- Claude Code: `claude --plugin-dir plugins/grg-core --plugin-dir plugins/grg-fury`. If the flag does not repeat in your version (`claude --help`), use `claude plugin marketplace add ./`.
+| Skill | Ask it to | Example prompt |
+| - | - | - |
+| `develop` | implement a feature or fix test-first, end to end | `develop: add a --mask option to the CLI` |
+| `clarify` | turn a vague task into numbered, testable requirements | `clarify this issue: #123` |
+| `test-design` | write failing tests first, or judge existing tests | `are the tests for fit_model enough?` |
+| `code-style` | check or fix pre-commit style (keyword-only defaults, docstrings, ruff) | `fix the code style of my diff` |
+| `prune` | cut code the task does not need | `prune my diff against the issue` |
+| `review` | review a diff, branch or PR; ends with prioritized `Action items` | `review my branch against master` |
+| `pr-prepare` | review, run tests, draft the commit message and PR body | `prepare this branch for a PR` |
+| `pr-submit` | commit, push to your fork, fill the template, open a draft PR | `submit this PR` |
+| `api-changes` | decide whether a change needs an API-change note, and write it | `does this need a changelog entry?` |
+| `check-tutorials` | find tutorials and examples a change breaks or outdates | `which examples does this change affect?` |
+| `code-map` | map packages and public functions of a repo | `map this repo` |
+| `laconic-docstrings`, `no-obvious-comments` | shorten docstrings, delete restating comments | `tighten the docstrings I added` |
+| `project` | show which project profile applies | `which project rules apply?` |
+| `python-env` | choose or change the conda env or venv that runs Python | `which Python environment will you use?` |
+| `graphics`, `shaders`, `gpu-performance`, `visual-check`, `render-tests` (`grg-fury`) | FURY rendering checks, run by the FURY profile from `develop`, `review` and `test-design` | `show how this actor looks before and after` |
 
-## Add a skill
+`reuse`, `module-functions`, `public-api`, `placement` and `commit-style` run inside `develop`, `review` and `pr-prepare`, and you can ask for them by name.
+
+## Python environment
+
+Skills ask once per repo for a conda env (when conda is installed) or a venv, and save the answer in `.agent-cache/python-env.md` (excluded through `.git/info/exclude`, never `.gitignore`). To choose again, delete that file or ask to change the environment. With neither, `python-env` offers to create `.venv` and installs the project only after you confirm.
+
+## Contribute
+
+1. Fork `GRG-Projects/grg-skills`, clone your fork, and branch from `main`.
+2. Load your clone instead of the installed plugins:
+   - omp: list these in `skills.customDirectories` of the omp config (macOS and Linux `~/.omp/agent/config.yml`; Windows `%USERPROFILE%\.omp\agent\config.yml`, with forward slashes in paths):
+
+     ```yaml
+     skills:
+       customDirectories:
+         - <clone>/plugins/grg-core/skills
+         - <clone>/plugins/grg-core/skills/develop
+         - <clone>/plugins/grg-core/skills/review
+         - <clone>/plugins/grg-core/skills/pr-prepare
+         - <clone>/plugins/grg-fury/skills
+     ```
+
+   - Claude Code: `claude --plugin-dir plugins/grg-core --plugin-dir plugins/grg-fury`. If the flag does not repeat in your version (`claude --help`), use `claude plugin marketplace add ./`.
+3. Change or add skills (see below), then run `pip install pyyaml` once and `python scripts/check_skills.py`. CI runs the same check on every push and pull request; it must print `OK`.
+4. Commit as `CODE: Summary` (`NF` new skill or feature, `BF` fix, `RF` refactor, `DOC` docs, `MNT` maintenance), then open a pull request against `main`.
+
+Add a skill:
 
 1. Pick the plugin: core unless only one project can use the skill.
 2. Copy `templates/SKILL.md` to `plugins/<plugin>/skills/<name>/SKILL.md` (or `skills/<owner>/<name>/SKILL.md` when nested).
 3. If the skill is nested, add `./skills/<owner>/<name>/` to that plugin's `plugin.json`.
 4. Run `python scripts/check_skills.py`.
 
-## Add a project or a pack
+Add a project: follow "Add a project" in `plugins/grg-core/skills/project/SKILL.md`.
 
-- Project: follow "Add a project" in `plugins/grg-core/skills/project/SKILL.md`.
-- Pack: create `plugins/grg-<p>/.claude-plugin/plugin.json` and `plugins/grg-<p>/skills/`, add a `marketplace.json` entry, and set `PACKS` in that project's profile.
+Add a pack: create `plugins/grg-<p>/.claude-plugin/plugin.json` and `plugins/grg-<p>/skills/`, add a `marketplace.json` entry, and set `PACKS` in that project's profile.
 
 ## Moving from dipy-skills
 
-The repo moved from `maharshi-gor/dipy-skills`, and the old URL redirects. Point a clone at the org with `git remote set-url origin git@github.com:GRG-Projects/grg-skills.git` (HTTPS: `https://github.com/GRG-Projects/grg-skills.git`), then `git pull`. The `skills/` folder is now `plugins/grg-core/skills` and `plugins/grg-fury/skills`, so replace old omp `customDirectories` entries with the list under "Develop the skills locally", or switch to the install above. Remove old `~/.claude/skills/<name>` links that point into the clone, then install the plugins.
-
-## Python environment
-
-Skills ask once per repo for a conda env (when conda is installed) or a venv, and save the answer in `.agent-cache/python-env.md`. To choose again, delete that file or ask to change the environment.
+The repo moved from `maharshi-gor/dipy-skills`, and the old URL redirects. Point a clone at the org with `git remote set-url origin git@github.com:GRG-Projects/grg-skills.git` (HTTPS: `https://github.com/GRG-Projects/grg-skills.git`), then `git pull`. The `skills/` folder is now `plugins/grg-core/skills` and `plugins/grg-fury/skills`, so replace old omp `customDirectories` entries with the list under "Contribute", or switch to the install above. Remove old `~/.claude/skills/<name>` links that point into the clone, then install the plugins.
