@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a diff, branch or PR the way a human reviewer does, by learning why each change exists, following its flow from entry point to output, then judging the code, its tests, duplicates, placement, style, unneeded code, tutorial impact, API-change notes and the checks the project profile adds. Use when asked to review code, a diff, a branch or a PR.
+description: Review a diff, branch or PR the way a human reviewer does, by learning why each change exists, following its flow from entry point to output, then judging the code, its tests, duplicates, placement, style, unneeded code, tutorial impact, API-change notes and the checks the project profile adds, then lists prioritized action items. Use when asked to review code, a diff, a branch or a PR.
 metadata:
   invokes: project develop/reuse develop/module-functions develop/public-api review/placement test-design code-style laconic-docstrings no-obvious-comments prune check-tutorials api-changes
 ---
@@ -32,3 +32,5 @@ metadata:
 
 ## Output
 Intent line. Per flow: `Flow: <entry> -> ... -> <output>`, then its findings as `path:line: problem: suggested fix`, logic and tests first, placement next. Then whole-diff findings: duplicates, style, wordy docstrings, obvious comments, unneeded code, tutorials, API changes, profile checks. None: `No findings`.
+Last, `Action items`: one numbered line per fix, merging findings one fix covers, ordered blocking, should, nit: `N. [ ] <severity>: path:line: <imperative fix>; verify: <command or check that proves it>`. None: `No action items`.
+Severity: `blocking` = wrong logic, crash or wrong result on valid input, failing test, untested requirement or edge case, mock, tutorial `breaks`, profile-check `regression`; `should` = duplicate, placement, public-api, module-functions, prune removal, missing or wrong API-change entry, tutorial `outcome`, weak or slow test; `nit` = style, docstring wording, comment.

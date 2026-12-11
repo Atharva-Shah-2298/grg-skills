@@ -13,10 +13,10 @@ metadata:
 - `commit-style` (read `commit-style/SKILL.md`): when drafting the commit summary and PR title.
 
 ## Steps
-1. Run `review` on the branch and keep its findings.
+1. Run `review` on the branch and keep its findings and action items.
 2. Run tests for changed modules only.
 3. Draft the commit summary following `commit-style`, and a PR body covering what, why and how it was tested, at most 2 sentences each.
 4. Do not commit, push or open a PR; `pr-submit` does that.
 
 ## Output
-Review findings, the test command and its result, the commit summary, and the PR body in a markdown code block.
+Review findings and action items, the test command and its result, the commit summary, and the PR body in a markdown code block.

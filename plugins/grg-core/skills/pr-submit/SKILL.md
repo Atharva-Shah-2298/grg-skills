@@ -14,7 +14,7 @@ metadata:
 
 ## Steps
 1. Run `project`. ROOT = `git rev-parse --show-toplevel`. UP = remote whose URL ends in `$UPSTREAM` (`.git` optional); FORK = `origin` if it is not UP, else the first other remote that is not. `git fetch UP $BRANCH`, BASE = `UP/$BRANCH` (no UP: `origin/$BRANCH`).
-2. Run `pr-prepare`. Its tests fail, or its review has a logic or test finding: stop before committing and report them.
+2. Run `pr-prepare`. Its tests fail, or its review has a `blocking` action item: stop before committing and report them.
 3. Nothing pending and no commits in `BASE..HEAD`: stop with `No changes to submit`. On `master`, `main` or a detached HEAD: `git switch -c <kebab-case summary, at most 40 chars>`.
 4. Commit pending changes only; never amend, rebase, squash or rewrite commits already on the branch. One commit per concern, at most 3, tests with the code they cover. `git add -- <explicit paths>`, never `-A` or `.`; skip `build/`, `__pycache__/`, `*.pyc`, `*.so`, `*.pyd`, and `.c`/`.cpp` files next to a same-named `.pyx`.
 5. Stacked: a `BASE..HEAD` commit that `git branch -r --contains <sha>` shows on another remote branch is not this PR's work. Never rewrite it, never describe it, and end Description with `Depends on #<its open PR>` (else the branch name); warn.
