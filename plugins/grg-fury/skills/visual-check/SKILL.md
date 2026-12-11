@@ -8,7 +8,7 @@ metadata:
 # Visual check
 
 ## Invokes
-- `project` (invoke skill `project`): first; stops here when this skill is skipped.
+- `project` (invoke skill `project`): first; stop with `visual-check: not for $NAME` unless `$PACKS` lists `grg-fury`.
 
 ## Mode
 `before` (before code changes): baseline only. `after`: render again and compare with `before`. `compare` (from `review`, or asked): merge base vs working tree. Never edits outside DIR.

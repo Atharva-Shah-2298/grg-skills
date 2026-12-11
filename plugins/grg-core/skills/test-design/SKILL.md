@@ -2,14 +2,13 @@
 name: test-design
 description: Write tests before the code (test-driven) and judge existing tests, covering every requirement and edge case at low CI cost by running the real code path, with no mocks and no duplicated logic. Use when starting a feature or fix, writing tests, or checking whether a function is properly tested.
 metadata:
-  invokes: project test-design/render-tests
+  invokes: project
 ---
 
 # Test design
 
 ## Invokes
-- `project` (invoke skill `project`): first, for `$PKG`, `$OPTPKG`, `$TEST_DATA`, `$RNG` and `$SKIP`.
-- `render-tests` (read `render-tests/SKILL.md`): same mode when the code under test draws (actors, UI, materials, shaders, cameras).
+- `project` (invoke skill `project`): first, for `$PKG`, `$OPTPKG`, `$TEST_DATA`, `$RNG` and the profile's `test-design` section.
 
 ## Mode
 `write` (from `develop`, before the code exists): tests must fail first. `assess` (from `review`, one function and its tests): never edit.
@@ -30,6 +29,7 @@ metadata:
 1. `write`: write the tests, run them (`python -m pytest -q <file>::<test>`) and confirm each fails for the expected reason (missing name or wrong value, not a typo or import error).
 2. Budget: `python -m pytest -q --durations=0 <files>`. A test over its budget gets smaller data or merges into a parametrized test.
 3. `assess`: map each requirement, edge case and branch of the function to the test that asserts it. List gaps, mocks, duplicated logic, redundant tests, weak assertions and tests over budget.
+4. Both modes: apply the profile's `test-design` section.
 
 ## Output
 `write`: test names and their failing output. `assess`: `path:line: <test or function>: missing|mock|duplicate|redundant|weak|slow: <fix>`.

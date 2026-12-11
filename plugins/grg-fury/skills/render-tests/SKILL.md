@@ -10,7 +10,7 @@ metadata:
 Adds to the `test-design` rules; every rule there still holds.
 
 ## Invokes
-- `project` (invoke skill `project`): first; stops here when this skill is skipped.
+- `project` (invoke skill `project`): first; stop with `render-tests: not for $NAME` unless `$PACKS` lists `grg-fury`.
 
 ## Rules
 1. Buffers first: unit tests assert what the actor uploads, without rendering: `actor.geometry.positions.data` shape and `float32` dtype, `indices`, `colors` in [0, 1], and material uniforms through their properties.

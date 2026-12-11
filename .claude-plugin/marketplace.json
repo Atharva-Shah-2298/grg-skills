@@ -1,0 +1,9 @@
+{
+  "name": "grg-skills",
+  "description": "Agent skills for GRG projects (DIPY, FURY, polyxios) and other Python libraries",
+  "owner": {"name": "GRG Projects", "url": "https://github.com/GRG-Projects"},
+  "plugins": [
+    {"name": "grg-core", "source": "./plugins/grg-core", "description": "Clarify, reuse, test-first develop, style, prune, review, tutorials, API notes and PRs for Python libraries"},
+    {"name": "grg-fury", "source": "./plugins/grg-fury", "description": "FURY rendering checks: shaders, GPU cost, render tests, before/after snapshots"}
+  ]
+}

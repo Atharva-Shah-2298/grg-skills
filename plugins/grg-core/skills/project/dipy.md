@@ -25,7 +25,8 @@
 | `COMMIT_LEN` | at most 72 chars |
 | `COMMIT_CODES_EXTRA` | none |
 | `COMMENT_FILES` | `*.py`, `*.pyx`, `*.pxd` (`#` comments) |
-| `SKIP` | `graphics` `visual-check` `shaders` `gpu-performance` `test-design/render-tests` |
+| `SKIP` | none |
+| `PACKS` | none |
 
 ## api-changes
 1. SECTION = `DIPY <v> changes`, where `<v>` = `version` in `pyproject.toml` without the `.devN` suffix. If it is missing, add it above the newest section, underlined with `-` to its length.
@@ -42,5 +43,14 @@ none
 ## code-style
 none
 
+## develop
+none
+
 ## pr-submit
+none
+
+## review
+none
+
+## test-design
 none

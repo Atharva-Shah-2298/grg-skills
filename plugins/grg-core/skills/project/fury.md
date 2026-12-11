@@ -26,6 +26,7 @@
 | `COMMIT_CODES_EXTRA` | `WIP` (work in progress, not ready for merge) |
 | `COMMENT_FILES` | `*.py` (`#` comments), `*.wgsl` (`//` comments) |
 | `SKIP` | `develop/module-functions` |
+| `PACKS` | `grg-fury` |
 
 ## api-changes
 1. Parameters made keyword-only: add a row to the `list-table` under `Keyword-Only Optional Arguments`, indented like its rows (`* - ``fury.<module>.<name>``` then `  - ``<param>``, ...`); extend the symbol's existing row when there is one.
@@ -47,8 +48,19 @@ For each visual requirement, state what a snapshot shows (which objects, colors,
 2. numpydoc-validation runs all checks except EX01, SA01 and ES01, on everything but tests, `docs/` and `fury/conftest.py` (`__init__` and `__repr__` excluded). Every function, class and method needs a summary ending with a period, plus Parameters and Returns entries, each with a description.
 3. Checks, both modes, neither edits: `pre-commit run numpydoc-validation --files PY` and `pre-commit run mypy --files PY`. Without pre-commit: `python -m numpydoc lint PY` and `mypy fury`.
 
+## develop
+1. Step 2, before `reuse`: invoke skill `graphics` (plugin `grg-fury`) in `before` mode.
+2. Step 4: write to the `graphics` rules (`shaders`, `gpu-performance`).
+3. Step 6, after `api-changes`: run `graphics` in `write` mode on the diff and fix every `regression`.
+
 ## pr-submit
 End the PR body, after the last template section, with this note verbatim (required by FURY's `AGENTS.md` until a human has reviewed the change):
 
 > This pull request includes code written with the assistance of AI.
 > The code has **not yet been reviewed** by a human.
+
+## review
+After `api-changes`: invoke skill `graphics` (plugin `grg-fury`) in `check` mode on the diff.
+
+## test-design
+When the code under test draws (actors, UI, materials, shaders, cameras): invoke skill `render-tests` (plugin `grg-fury`) in the same mode; its rules add to these and its findings join this output.

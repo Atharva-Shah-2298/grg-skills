@@ -8,7 +8,7 @@ metadata:
 # Graphics
 
 ## Invokes
-- `project` (invoke skill `project`): first; stops here when this skill is skipped.
+- `project` (invoke skill `project`): first; stop with `graphics: not for $NAME` unless `$PACKS` lists `grg-fury`.
 - `shaders` (invoke skill `shaders`): same mode when DRAW has a `.wgsl` file, `fury/shader.py`, or a material's `uniform_type`.
 - `gpu-performance` (invoke skill `gpu-performance`): same mode on DRAW.
 - `visual-check` (invoke skill `visual-check`): `before` mode in `before`, `after` mode at the end of `write`, `compare` mode in `check`.

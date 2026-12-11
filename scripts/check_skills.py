@@ -1,12 +1,18 @@
-"""Validate skills/ and print the invoke tree.
+"""Validate the plugins under plugins/ and print each plugin's invoke tree.
 
-Usage: python scripts/check_skills.py [skills_dir]
-Checks: frontmatter, name == folder, unique names, invokes targets exist and are
-named in the body, no cycles, every nested skill is invoked, max 40 lines, profiles in
-skills/project/ share keys and sections, every $KEY and profile section a skill names
-exists, skills using them invoke project, SKIP names real skills.
+Usage: python scripts/check_skills.py [repo_dir]
+Skills: frontmatter, name == folder, unique names and keys across plugins, invokes
+targets exist and are named in the body, no cycles, every nested skill is invoked,
+max 40 lines, core never invokes a pack skill, nothing invokes a nested skill of
+another plugin, every pack skill invokes project.
+Profiles in plugins/grg-core/skills/project/: same keys and sections, every $KEY and
+profile section a skill names exists, skills using them invoke project, SKIP names
+real skills, sections invoke real top-level skills, PACKS names real non-core plugins.
+Manifests: marketplace.json lists every plugin with source ./plugins/<name>, each
+plugin.json names its plugin and lists its nested skills.
 """
 
+import json
 import pathlib
 import re
 import sys
@@ -16,37 +22,55 @@ import yaml
 NAME_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 FM_RE = re.compile(r"\A---\n(.*?)\n---\n(.*)\Z", re.S)
 MAX_LINES = 40
+PLUGINS_DIR = "plugins"
+CORE = "grg-core"
 PROFILE_DIR = "project"
+MARKETPLACE = ".claude-plugin/marketplace.json"
 KEY_RE = re.compile(r"^\| `([A-Z][A-Z0-9_]*)` \| (.+) \|$", re.M)
 SECTION_RE = re.compile(r"^## (\S+)$", re.M)
 REF_RE = re.compile(r"\$([A-Z][A-Z0-9_]*)")
 SECTION_REF_RE = re.compile(r"the profile's `([a-z0-9-]+)` section")
+INVOKE_RE = re.compile(r"invoke skill `([^`]+)`")
 
 
-def load(root):
+def plugin_dirs(repo):
+    return sorted(p for p in (repo / PLUGINS_DIR).iterdir() if p.is_dir())
+
+
+def load(repo):
     skills, errors = {}, []
-    for f in sorted(root.rglob("SKILL.md")):
-        key = f.parent.relative_to(root).as_posix()
-        text = f.read_text(encoding="utf-8").replace("\r\n", "\n")
-        m = FM_RE.match(text)
-        if not m:
-            errors.append(f"{key}: missing YAML frontmatter")
-            continue
-        fm = yaml.safe_load(m.group(1)) or {}
-        name = fm.get("name", "")
-        desc = fm.get("description", "")
-        meta = fm.get("metadata") or {}
-        if name != f.parent.name:
-            errors.append(f"{key}: name '{name}' must equal folder name")
-        if not (NAME_RE.fullmatch(str(name)) and len(name) <= 64):
-            errors.append(f"{key}: invalid name '{name}'")
-        if not (isinstance(desc, str) and 1 <= len(desc) <= 1024 and "Use when" in desc):
-            errors.append(f"{key}: description must be 1-1024 chars and contain 'Use when'")
-        if not all(isinstance(v, str) for v in meta.values()):
-            errors.append(f"{key}: metadata values must be strings")
-        if len(text.splitlines()) > MAX_LINES:
-            errors.append(f"{key}: over {MAX_LINES} lines")
-        skills[key] = {"name": name, "body": m.group(2), "invokes": str(meta.get("invokes", "")).split()}
+    for pdir in plugin_dirs(repo):
+        root = pdir / "skills"
+        for f in sorted(root.rglob("SKILL.md")):
+            key = f.parent.relative_to(root).as_posix()
+            if key in skills:
+                errors.append(f"{key}: defined in both {skills[key]['plugin']} and {pdir.name}")
+                continue
+            text = f.read_text(encoding="utf-8").replace("\r\n", "\n")
+            m = FM_RE.match(text)
+            if not m:
+                errors.append(f"{key}: missing YAML frontmatter")
+                continue
+            fm = yaml.safe_load(m.group(1)) or {}
+            name = fm.get("name", "")
+            desc = fm.get("description", "")
+            meta = fm.get("metadata") or {}
+            if name != f.parent.name:
+                errors.append(f"{key}: name '{name}' must equal folder name")
+            if not (NAME_RE.fullmatch(str(name)) and len(name) <= 64):
+                errors.append(f"{key}: invalid name '{name}'")
+            if not (isinstance(desc, str) and 1 <= len(desc) <= 1024 and "Use when" in desc):
+                errors.append(f"{key}: description must be 1-1024 chars and contain 'Use when'")
+            if not all(isinstance(v, str) for v in meta.values()):
+                errors.append(f"{key}: metadata values must be strings")
+            if len(text.splitlines()) > MAX_LINES:
+                errors.append(f"{key}: over {MAX_LINES} lines")
+            skills[key] = {
+                "name": name,
+                "body": m.group(2),
+                "invokes": str(meta.get("invokes", "")).split(),
+                "plugin": pdir.name,
+            }
     return skills, errors
 
 
@@ -85,8 +109,16 @@ def check(skills):
             invoked.add(t)
             if t not in skills:
                 errors.append(f"{key}: invokes unknown skill '{t}'")
-            elif f"`{skills[t]['name']}`" not in s["body"]:
+                continue
+            if f"`{skills[t]['name']}`" not in s["body"]:
                 errors.append(f"{key}: invokes '{t}' but body never mentions `{skills[t]['name']}`")
+            if skills[t]["plugin"] != s["plugin"]:
+                if s["plugin"] == CORE:
+                    errors.append(f"{key}: core skill invokes pack skill '{t}'")
+                if "/" in t:
+                    errors.append(f"{key}: invokes nested '{t}' from another plugin")
+        if s["plugin"] != CORE and PROFILE_DIR not in s["invokes"]:
+            errors.append(f"{key}: pack skill must invoke '{PROFILE_DIR}'")
     for key in skills:
         if "/" in key and key not in invoked:
             errors.append(f"{key}: nested skill is not invoked by any skill")
@@ -96,20 +128,21 @@ def check(skills):
     return errors
 
 
-def load_profiles(root):
+def load_profiles(repo):
     profiles = {}
-    for f in sorted(p for p in (root / PROFILE_DIR).glob("*.md") if p.name != "SKILL.md"):
+    pdir = repo / PLUGINS_DIR / CORE / "skills" / PROFILE_DIR
+    for f in sorted(p for p in pdir.glob("*.md") if p.name != "SKILL.md"):
         text = f.read_text(encoding="utf-8").replace("\r\n", "\n")
-        profiles[f.name] = (dict(KEY_RE.findall(text)), set(SECTION_RE.findall(text)))
+        profiles[f.name] = (dict(KEY_RE.findall(text)), set(SECTION_RE.findall(text)), text)
     return profiles
 
 
-def check_profiles(skills, profiles):
+def check_profiles(skills, profiles, plugins):
     if not profiles:
         return []
     errors = []
-    (ref_name, (ref_keys, ref_sections)), *rest = profiles.items()
-    for name, (keys, sections) in rest:
+    (ref_name, (ref_keys, ref_sections, _)), *rest = profiles.items()
+    for name, (keys, sections, _) in rest:
         for k in sorted(set(keys) ^ set(ref_keys)):
             errors.append(f"{PROFILE_DIR}/{name}: key {k} must be in both {name} and {ref_name}")
         for s in sorted(sections ^ ref_sections):
@@ -117,10 +150,16 @@ def check_profiles(skills, profiles):
     names = {s["name"] for s in skills.values()}
     for s in sorted(ref_sections - names):
         errors.append(f"{PROFILE_DIR}/{ref_name}: section '{s}' is not a skill name")
-    for name, (keys, _) in profiles.items():
+    for name, (keys, _, text) in profiles.items():
         for t in re.findall(r"`([^`]+)`", keys.get("SKIP", "")):
             if t not in skills:
                 errors.append(f"{PROFILE_DIR}/{name}: SKIP names unknown skill '{t}'")
+        for t in re.findall(r"`([^`]+)`", keys.get("PACKS", "")):
+            if t == CORE or t not in plugins:
+                errors.append(f"{PROFILE_DIR}/{name}: PACKS names unknown plugin '{t}'")
+        for t in INVOKE_RE.findall(text):
+            if t not in skills or "/" in t:
+                errors.append(f"{PROFILE_DIR}/{name}: section invokes unknown skill '{t}'")
     for key, s in skills.items():
         if key == PROFILE_DIR:
             continue
@@ -135,6 +174,37 @@ def check_profiles(skills, profiles):
     return errors
 
 
+def read_json(path, errors, label):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        errors.append(f"{label}: cannot read ({e})")
+        return {}
+
+
+def check_manifests(repo, skills):
+    errors = []
+    plugins = [p.name for p in plugin_dirs(repo)]
+    market = read_json(repo / MARKETPLACE, errors, MARKETPLACE)
+    entries = {e.get("name"): e for e in market.get("plugins", [])}
+    for p in plugins:
+        e = entries.get(p)
+        if not e or e.get("source") != f"./{PLUGINS_DIR}/{p}":
+            errors.append(f"marketplace.json: plugin '{p}' missing or source not ./{PLUGINS_DIR}/{p}")
+    for name, e in entries.items():
+        if not (repo / e.get("source", "")).is_dir():
+            errors.append(f"marketplace.json: plugin '{name}' source does not exist")
+    for p in plugins:
+        path = repo / PLUGINS_DIR / p / ".claude-plugin" / "plugin.json"
+        manifest = read_json(path, errors, f"{p}: plugin.json")
+        if manifest.get("name") != p:
+            errors.append(f"{p}: plugin.json name must be '{p}'")
+        expected = sorted(f"./skills/{k}/" for k, s in skills.items() if s["plugin"] == p and "/" in k)
+        if sorted(manifest.get("skills", [])) != expected:
+            errors.append(f"{p}: plugin.json skills must list {expected}")
+    return errors
+
+
 def show(skills, key, depth):
     print("  " * depth + key)
     for t in skills[key]["invokes"]:
@@ -142,19 +212,23 @@ def show(skills, key, depth):
 
 
 def main():
-    default = pathlib.Path(__file__).resolve().parent.parent / "skills"
-    root = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else default
-    skills, errors = load(root)
+    default = pathlib.Path(__file__).resolve().parent.parent
+    repo = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else default
+    skills, errors = load(repo)
     errors += check(skills)
-    profiles = load_profiles(root)
-    errors += check_profiles(skills, profiles)
+    profiles = load_profiles(repo)
+    plugins = [p.name for p in plugin_dirs(repo)]
+    errors += check_profiles(skills, profiles, plugins)
+    errors += check_manifests(repo, skills)
     if errors:
         for e in errors:
             print("ERROR", e)
         return 1
-    for key in sorted(k for k in skills if "/" not in k):
-        show(skills, key, 0)
-    print(f"OK {len(skills)} skills, {len(profiles)} profiles")
+    for p in plugins:
+        print(f"[{p}]")
+        for key in sorted(k for k, s in skills.items() if s["plugin"] == p and "/" not in k):
+            show(skills, key, 0)
+    print(f"OK {len(skills)} skills in {len(plugins)} plugins, {len(profiles)} profiles")
     return 0
 
 

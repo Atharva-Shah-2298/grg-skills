@@ -8,7 +8,7 @@ metadata:
 # GPU performance
 
 ## Invokes
-- `project` (invoke skill `project`): first; stops here when this skill is skipped.
+- `project` (invoke skill `project`): first; stop with `gpu-performance: not for $NAME` unless `$PACKS` lists `grg-fury`.
 
 ## Mode
 `write` (from `graphics` in `develop`): follow while writing. `check` (from `graphics` in `review`, or asked): report only.

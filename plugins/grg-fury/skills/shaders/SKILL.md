@@ -10,7 +10,7 @@ metadata:
 WGSL compiles only when the actor is first drawn, so a mismatch fails at render time, not at import.
 
 ## Invokes
-- `project` (invoke skill `project`): first; stops here when this skill is skipped.
+- `project` (invoke skill `project`): first; stop with `shaders: not for $NAME` unless `$PACKS` lists `grg-fury`.
 
 ## Mode
 `write` (from `graphics` in `develop`): fix while writing. `check` (from `graphics` in `review`, or asked): report only.
