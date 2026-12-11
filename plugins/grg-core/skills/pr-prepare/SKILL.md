@@ -2,12 +2,13 @@
 name: pr-prepare
 description: Prepare the current branch for a pull request by reviewing it, running tests for changed modules, and drafting the commit message and PR description. Use when asked to prepare, check or write up a PR.
 metadata:
-  invokes: review pr-prepare/commit-style
+  invokes: python-env review pr-prepare/commit-style
 ---
 
 # PR prepare
 
 ## Invokes
+- `python-env` (invoke skill `python-env`): first, before any Python command; prefix every `python`, `pytest`, `pre-commit`, `ruff`, `mypy` and `codespell` command, including those in profile sections, with its RUN.
 - `review` (invoke skill `review`): on the branch diff, before anything else.
 - `commit-style` (read `commit-style/SKILL.md`): when drafting the commit summary and PR title.
 

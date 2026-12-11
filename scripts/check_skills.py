@@ -4,7 +4,8 @@ Usage: python scripts/check_skills.py [repo_dir]
 Skills: frontmatter, name == folder, unique names and keys across plugins, invokes
 targets exist and are named in the body, no cycles, every nested skill is invoked,
 max 40 lines, core never invokes a pack skill, nothing invokes a nested skill of
-another plugin, every pack skill invokes project.
+another plugin, every pack skill invokes project, every skill that runs Python tools
+invokes python-env.
 Profiles in plugins/grg-core/skills/project/: same keys and sections, every $KEY and
 profile section a skill names exists, skills using them invoke project, SKIP names
 real skills, sections invoke real top-level skills, PACKS names real non-core plugins.
@@ -30,6 +31,8 @@ KEY_RE = re.compile(r"^\| `([A-Z][A-Z0-9_]*)` \| (.+) \|$", re.M)
 SECTION_RE = re.compile(r"^## (\S+)$", re.M)
 REF_RE = re.compile(r"\$([A-Z][A-Z0-9_]*)")
 SECTION_REF_RE = re.compile(r"the profile's `([a-z0-9-]+)` section")
+ENV_SKILL = "python-env"
+RUNS_PY_RE = re.compile(r"`(?:[A-Z_]+=\S+ |cd \S+ && )*(?:python|pytest|pre-commit|ruff|mypy|codespell)\b[^`\n]*`")
 INVOKE_RE = re.compile(r"invoke skill `([^`]+)`")
 
 
@@ -119,6 +122,8 @@ def check(skills):
                     errors.append(f"{key}: invokes nested '{t}' from another plugin")
         if s["plugin"] != CORE and PROFILE_DIR not in s["invokes"]:
             errors.append(f"{key}: pack skill must invoke '{PROFILE_DIR}'")
+        if key not in (PROFILE_DIR, ENV_SKILL) and RUNS_PY_RE.search(s["body"]) and ENV_SKILL not in s["invokes"]:
+            errors.append(f"{key}: runs Python tools but does not invoke '{ENV_SKILL}'")
     for key in skills:
         if "/" in key and key not in invoked:
             errors.append(f"{key}: nested skill is not invoked by any skill")
@@ -161,7 +166,7 @@ def check_profiles(skills, profiles, plugins):
             if t not in skills or "/" in t:
                 errors.append(f"{PROFILE_DIR}/{name}: section invokes unknown skill '{t}'")
     for key, s in skills.items():
-        if key == PROFILE_DIR:
+        if key in (PROFILE_DIR, ENV_SKILL):
             continue
         refs = set(REF_RE.findall(s["body"]))
         for r in sorted(refs - set(ref_keys)):

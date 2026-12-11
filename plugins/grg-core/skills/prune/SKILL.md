@@ -2,12 +2,15 @@
 name: prune
 description: Cut code a change does not need (unrequested features, speculative parameters, impossible-state checks, dead code, surplus tests) by tying every added unit to a requirement. Use when a diff looks larger than the task needs, after writing code, or when asked to trim, simplify or prune a change.
 metadata:
-  invokes: ""
+  invokes: python-env
 ---
 
 # Prune
 
 Duplicated logic belongs to `reuse`, docstring wording to `laconic-docstrings` and obvious comments to `no-obvious-comments`, not here.
+
+## Invokes
+- `python-env` (invoke skill `python-env`): first, before any Python command; prefix every `python`, `pytest`, `pre-commit`, `ruff`, `mypy` and `codespell` command, including those in profile sections, with its RUN.
 
 ## Mode
 `apply` (from `develop`, or asked to prune): delete, then rerun the changed modules' tests unless the caller does next. `report` (from `review`, or asked to assess): never edit.

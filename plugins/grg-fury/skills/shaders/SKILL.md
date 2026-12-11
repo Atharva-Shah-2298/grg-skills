@@ -2,7 +2,7 @@
 name: shaders
 description: Keep FURY WGSL shaders and their Python side in sync (bindings, material uniforms, template variables, compute dispatch, dtypes) and reuse the shared WGSL helpers. Use when writing or reviewing a .wgsl file, a shader class in fury/shader.py, a material uniform_type, or a render function registered with register_wgpu_render_function.
 metadata:
-  invokes: project
+  invokes: project python-env
 ---
 
 # Shaders
@@ -11,6 +11,7 @@ WGSL compiles only when the actor is first drawn, so a mismatch fails at render 
 
 ## Invokes
 - `project` (invoke skill `project`): first; stop with `shaders: not for $NAME` unless `$PACKS` lists `grg-fury`.
+- `python-env` (invoke skill `python-env`): first, before any Python command; prefix every `python`, `pytest`, `pre-commit`, `ruff`, `mypy` and `codespell` command, including those in profile sections, with its RUN.
 
 ## Mode
 `write` (from `graphics` in `develop`): fix while writing. `check` (from `graphics` in `review`, or asked): report only.

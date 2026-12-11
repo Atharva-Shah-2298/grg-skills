@@ -2,13 +2,14 @@
 name: test-design
 description: Write tests before the code (test-driven) and judge existing tests, covering every requirement and edge case at low CI cost by running the real code path, with no mocks and no duplicated logic. Use when starting a feature or fix, writing tests, or checking whether a function is properly tested.
 metadata:
-  invokes: project
+  invokes: project python-env
 ---
 
 # Test design
 
 ## Invokes
 - `project` (invoke skill `project`): first, for `$PKG`, `$OPTPKG`, `$TEST_DATA`, `$TEST_FILE`, `$RNG` and the profile's `test-design` section.
+- `python-env` (invoke skill `python-env`): first, before any Python command; prefix every `python`, `pytest`, `pre-commit`, `ruff`, `mypy` and `codespell` command, including those in profile sections, with its RUN.
 
 ## Mode
 `write` (from `develop`, before the code exists): tests must fail first. `assess` (from `review`, one function and its tests): never edit.

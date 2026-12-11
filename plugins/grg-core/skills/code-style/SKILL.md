@@ -2,7 +2,7 @@
 name: code-style
 description: Code style that pre-commit and review enforce in GRG Python projects (keyword-only defaults, numpy docstrings, ruff, codespell, plus each project's extra hooks), and the commands to check or fix it. Use when writing or editing Python in a project checkout, when a pre-commit hook fails, or when asked to check or fix code style.
 metadata:
-  invokes: project
+  invokes: project python-env
 ---
 
 # Code style
@@ -11,6 +11,7 @@ The repo's `.pre-commit-config.yaml` and `ruff.toml` win over this file. Hooks a
 
 ## Invokes
 - `project` (invoke skill `project`): first, for the `$` values and the profile's `code-style` section.
+- `python-env` (invoke skill `python-env`): first, before any Python command; prefix every `python`, `pytest`, `pre-commit`, `ruff`, `mypy` and `codespell` command, including those in profile sections, with its RUN.
 
 ## Mode
 `fix` (from `develop`, or asked to fix): edit until clean. `check` (from `review`, or asked to check): report only.

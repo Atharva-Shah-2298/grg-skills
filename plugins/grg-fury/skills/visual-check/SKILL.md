@@ -2,13 +2,14 @@
 name: visual-check
 description: Render the FURY scenes a change affects offscreen before and after it, save the PNGs under .agent-cache/visual-check/, look at each pair, and report what visibly changed and whether it was intended. Use when a change alters what FURY draws, when reviewing a rendering change, or when asked to show or compare how something looks.
 metadata:
-  invokes: project
+  invokes: project python-env
 ---
 
 # Visual check
 
 ## Invokes
 - `project` (invoke skill `project`): first; stop with `visual-check: not for $NAME` unless `$PACKS` lists `grg-fury`.
+- `python-env` (invoke skill `python-env`): first, before any Python command; prefix every `python`, `pytest`, `pre-commit`, `ruff`, `mypy` and `codespell` command, including those in profile sections, with its RUN.
 
 ## Mode
 `before` (before code changes): baseline only. `after`: render again and compare with `before`. `compare` (from `review`, or asked): merge base vs working tree. Never edits outside DIR.

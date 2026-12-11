@@ -2,12 +2,15 @@
 name: laconic-docstrings
 description: Keep numpy docstrings laconic, with a one-line summary and one-line parameter and return entries that state only what the signature does not, and no padding, restated types or implementation narration. Use when writing or editing a docstring, when a docstring reads long or wordy, or when asked to shorten, tighten or review docstrings.
 metadata:
-  invokes: ""
+  invokes: python-env
 ---
 
 # Laconic docstrings
 
 Every docstring line must tell the caller something the signature, type and name do not. `code-style` owns the section layout; this skill owns the wording.
+
+## Invokes
+- `python-env` (invoke skill `python-env`): first, before any Python command; prefix every `python`, `pytest`, `pre-commit`, `ruff`, `mypy` and `codespell` command, including those in profile sections, with its RUN.
 
 ## Mode
 `apply` (from `develop`, or asked to shorten): rewrite. `check` (from `review`): report only, never edit.

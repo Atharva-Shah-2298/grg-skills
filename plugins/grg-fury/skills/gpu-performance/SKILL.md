@@ -2,13 +2,14 @@
 name: gpu-performance
 description: Keep FURY's per-frame and GPU-side cost low (no allocation or rebuild in render, animation and event callbacks, in-place buffer updates, float32 data, one actor for many elements, no GPU readback) and back every speedup claim with timings. Use when writing or reviewing FURY code that runs every frame, builds geometry, updates buffers, or claims a speedup.
 metadata:
-  invokes: project
+  invokes: project python-env
 ---
 
 # GPU performance
 
 ## Invokes
 - `project` (invoke skill `project`): first; stop with `gpu-performance: not for $NAME` unless `$PACKS` lists `grg-fury`.
+- `python-env` (invoke skill `python-env`): first, before any Python command; prefix every `python`, `pytest`, `pre-commit`, `ruff`, `mypy` and `codespell` command, including those in profile sections, with its RUN.
 
 ## Mode
 `write` (from `graphics` in `develop`): follow while writing. `check` (from `graphics` in `review`, or asked): report only.

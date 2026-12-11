@@ -2,7 +2,7 @@
 name: render-tests
 description: Test FURY code that draws by asserting on real offscreen renders (object counts, flat colors, visibility, regions) and on uploaded geometry buffers, never on stored images or mocks. Use when writing or assessing tests for FURY actors, UI elements, materials, shaders or anything that changes the rendered image.
 metadata:
-  invokes: project
+  invokes: project python-env
 ---
 
 # Render tests
@@ -11,6 +11,7 @@ Adds to the `test-design` rules; every rule there still holds.
 
 ## Invokes
 - `project` (invoke skill `project`): first; stop with `render-tests: not for $NAME` unless `$PACKS` lists `grg-fury`.
+- `python-env` (invoke skill `python-env`): first, before any Python command; prefix every `python`, `pytest`, `pre-commit`, `ruff`, `mypy` and `codespell` command, including those in profile sections, with its RUN.
 
 ## Rules
 1. Buffers first: unit tests assert what the actor uploads, without rendering: `actor.geometry.positions.data` shape and `float32` dtype, `indices`, `colors` in [0, 1], and material uniforms through their properties.
