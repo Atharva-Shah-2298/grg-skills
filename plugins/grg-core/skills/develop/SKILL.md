@@ -30,7 +30,7 @@ metadata:
 4. Green: write the smallest code that makes them pass, to the `code-style`, `laconic-docstrings` and `no-obvious-comments` rules, `module-functions` and `public-api` in `write` mode, and the rules the profile's `develop` section names. Change a test only when the test itself is wrong, and say so.
 5. Run `prune` in `apply` mode, `laconic-docstrings` and `no-obvious-comments` in `apply` mode, then `code-style` in `fix` mode on changed files.
 6. Run `check-tutorials` in `update` mode, `api-changes` in `write` mode, then the profile's `develop` section entries for step 6.
-7. Run the changed modules' tests: `python -m pytest -q --durations=0 <test files>`. All pass and each test is within its `test-design` budget.
+7. Run the changed modules' tests: `python -m pytest -q --durations=0 <test files>`. All pass, each test is within its `test-design` budget, and no warning is left beyond the `pyproject.toml` ignores (`test-design` rule 8; never add an ignore).
 8. Added a public function or parameter: run `code-map`.
 
 ## Output

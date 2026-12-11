@@ -22,6 +22,7 @@ Adds to the `test-design` rules; every rule there still holds.
 6. Interaction: dispatch real events from `fury.lib` (`PointerEvent`, key events) to the element, or use `VisualTest`, `record_events` and `play_events` from `fury.testing`; assert the state change and, when it is visible, the render.
 7. Test a WGSL change by rendering the actor that uses it; parametrize over each `$$ if` branch the change touches (for example colors with 1, 3 and 4 channels).
 8. Keep scenes tiny: at most 10 elements and small volumes, one render per group of assertions.
+9. Render and GPU warnings (wgpu, driver, shader) follow `test-design` rule 8: fix those the project causes; only an upstream one gets a suggested ignore for the user.
 
 ## Steps
 1. `write`: add buffer tests (rule 1), then render tests (rules 2-8); each must fail for the expected reason before the code exists.

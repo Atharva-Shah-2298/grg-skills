@@ -25,12 +25,13 @@ metadata:
 5. One test per requirement R<n>, plus each `Edge:` case from `clarify` (empty, None, NaN/inf, out of range, invalid input raising `ValueError`). Assert values, shapes, dtypes, errors and warnings (`pytest.warns(..., match=...)`); never subprocesses.
 6. Unit tests (one function, helper or util): synthetic inputs of a few elements, under 1 s each. Feature tests (a model fit, pipeline or workflow end to end): one per feature path, smallest bundled data ($TEST_DATA), under 10 s each. Never download data.
 7. Randomness: $RNG. Floats: `assert_allclose` from `numpy.testing` with explicit `rtol` or `atol`.
+8. Warnings count as errors. Every pytest run is clean only when its warnings summary is empty apart from the `filterwarnings` ignores already in `pyproject.toml`. Fix the cause in the code or the test; assert a warning the code is meant to raise with `pytest.warns(..., match=...)`. Never add or edit an ignore (`filterwarnings` in `pyproject.toml`, `pytest.mark.filterwarnings`, `warnings.simplefilter`/`filterwarnings`, `-W`/`-p no:warnings`). A warning raised inside an upstream library that the project cannot fix: report it and suggest the `filterwarnings` line (with its `module`/message pattern) for the user to add.
 
 ## Steps
 1. `write`: write the tests, run them (`python -m pytest -q <file>::<test>`) and confirm each fails for the expected reason (missing name or wrong value, not a typo or import error).
-2. Budget: `python -m pytest -q --durations=0 <files>`. A test over its budget gets smaller data or merges into a parametrized test.
+2. Budget: `python -m pytest -q --durations=0 <files>`. A test over its budget gets smaller data or merges into a parametrized test. Read the warnings summary of every run (rule 8).
 3. `assess`: map each requirement, edge case and branch of the function to the test that asserts it. List gaps, mocks, duplicated logic, redundant tests, weak assertions and tests over budget.
 4. Both modes: apply the profile's `test-design` section.
 
 ## Output
-`write`: test names and their failing output. `assess`: `path:line: <test or function>: missing|mock|duplicate|redundant|weak|slow: <fix>`.
+`write`: test names and their failing output. `assess`: `path:line: <test or function>: missing|mock|duplicate|redundant|weak|slow|warning: <fix>`. Both: each warning left in the summary with its origin (project or upstream) and, for upstream, the suggested ignore line.

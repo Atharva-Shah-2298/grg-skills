@@ -145,7 +145,7 @@ claude plugin install grg-fury@grg-skills --scope project   # inside a FURY chec
 
 omp: the same commands with `omp plugin ...`.
 
-Update later with `omp plugin upgrade` (Claude Code: `claude plugin marketplace update grg-skills`, then `claude plugin update grg-core@grg-skills`). Claude Code shows skills as `grg-core:<name>`; omp keeps bare names unless two names collide.
+Update later with `omp plugin upgrade` (Claude Code: `claude plugin marketplace update grg-skills`, then `claude plugin update grg-core@grg-skills`). Claude Code does not auto-update third-party marketplaces by default; to get updates at each session start, run `/plugin`, open **Marketplaces**, select `grg-skills` and turn auto-update on. Run `/reload-plugins` or restart to apply an update. Claude Code shows skills as `grg-core:<name>`; omp keeps bare names unless two names collide.
 
 Check it worked: open the tool in a checkout and ask "which project rules apply". `project` answers `Project: <name> (<profile>.md)`; a repo without its own profile answers `generic.md`.
 

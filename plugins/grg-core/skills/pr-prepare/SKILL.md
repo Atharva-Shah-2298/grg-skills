@@ -14,7 +14,7 @@ metadata:
 
 ## Steps
 1. Run `review` on the branch and keep its findings and action items.
-2. Run tests for changed modules only.
+2. Run tests for changed modules only; a warning outside the `pyproject.toml` ignores is a failure (`test-design` rule 8: never add an ignore, suggest one only for an upstream library).
 3. Draft the commit summary following `commit-style`, and a PR body covering what, why and how it was tested, at most 2 sentences each.
 4. Do not commit, push or open a PR; `pr-submit` does that.
 
