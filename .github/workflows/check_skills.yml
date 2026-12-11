@@ -7,8 +7,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pyyaml
       - run: python scripts/check_skills.py
+      - name: Plugin version bumped
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then BASE=$(git merge-base "origin/$BASE_REF" HEAD)
+          elif [ "${BEFORE#0000000}" != "$BEFORE" ] || ! git cat-file -e "$BEFORE" 2>/dev/null; then exit 0
+          else BASE=$BEFORE; fi
+          python scripts/check_skills.py --base "$BASE"

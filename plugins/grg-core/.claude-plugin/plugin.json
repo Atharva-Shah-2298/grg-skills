@@ -1,5 +1,6 @@
 {
   "name": "grg-core",
+  "version": "0.1.0",
   "description": "Generic development, review and PR skills plus project profiles (DIPY, FURY, polyxios, generic)",
   "skills": ["./skills/develop/module-functions/", "./skills/develop/public-api/", "./skills/develop/reuse/", "./skills/pr-prepare/commit-style/", "./skills/review/placement/"]
 }

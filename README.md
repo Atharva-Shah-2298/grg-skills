@@ -195,6 +195,7 @@ Skills ask once per repo for a conda env (when conda is installed) or a venv, an
 
    - Claude Code: `claude --plugin-dir plugins/grg-core --plugin-dir plugins/grg-fury`. If the flag does not repeat in your version (`claude --help`), use `claude plugin marketplace add ./`.
 3. Change or add skills (see below), then run `pip install pyyaml` once and `python scripts/check_skills.py`. CI runs the same check on every push and pull request; it must print `OK`.
+   - Bump `version` in the `plugin.json` of every plugin you changed (patch for a rule or wording fix, minor for a new skill or rule). Installed copies update only when the version changes, so CI fails a change to `plugins/<name>/` that keeps the old version. Check locally with `python scripts/check_skills.py --base origin/main`.
 4. Commit as `CODE: Summary` (`NF` new skill or feature, `BF` fix, `RF` refactor, `DOC` docs, `MNT` maintenance), then open a pull request against `main`.
 
 Add a skill:

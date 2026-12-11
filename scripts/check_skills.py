@@ -1,6 +1,6 @@
 """Validate the plugins under plugins/ and print each plugin's invoke tree.
 
-Usage: python scripts/check_skills.py [repo_dir]
+Usage: python scripts/check_skills.py [repo_dir] [--base GIT_REF]
 Skills: frontmatter, name == folder, unique names and keys across plugins, invokes
 targets exist and are named in the body, no cycles, every nested skill is invoked,
 max 40 lines, core never invokes a pack skill, nothing invokes a nested skill of
@@ -11,11 +11,16 @@ profile section a skill names exists, skills using them invoke project, SKIP nam
 real skills, sections invoke real top-level skills, PACKS names real non-core plugins.
 Manifests: marketplace.json lists every plugin with source ./plugins/<name>, each
 plugin.json names its plugin and lists its nested skills.
+Versions: every plugin.json has a MAJOR.MINOR.PATCH version; with --base, a plugin
+whose files changed since GIT_REF must have a different version than at GIT_REF
+(installed copies update only when the version changes).
 """
 
+import argparse
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 import yaml
@@ -34,6 +39,7 @@ SECTION_REF_RE = re.compile(r"the profile's `([a-z0-9-]+)` section")
 ENV_SKILL = "python-env"
 RUNS_PY_RE = re.compile(r"`(?:[A-Z_]+=\S+ |cd \S+ && )*(?:python|pytest|pre-commit|ruff|mypy|codespell)\b[^`\n]*`")
 INVOKE_RE = re.compile(r"invoke skill `([^`]+)`")
+VERSION_RE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 
 
 def plugin_dirs(repo):
@@ -210,6 +216,34 @@ def check_manifests(repo, skills):
     return errors
 
 
+def check_versions(repo, base):
+    errors = []
+    for p in plugin_dirs(repo):
+        path = f"{PLUGINS_DIR}/{p.name}"
+        manifest = f"{path}/.claude-plugin/plugin.json"
+        try:
+            version = json.loads((repo / manifest).read_text(encoding="utf-8")).get("version", "")
+        except (OSError, ValueError):
+            continue
+        if not VERSION_RE.fullmatch(str(version)):
+            errors.append(f"{p.name}: plugin.json version must be MAJOR.MINOR.PATCH")
+            continue
+        if not base:
+            continue
+        git = ["git", "-C", str(repo)]
+        changed = subprocess.run([*git, "diff", "--name-only", base, "--", path], capture_output=True, text=True)
+        old = subprocess.run([*git, "show", f"{base}:{manifest}"], capture_output=True, text=True)
+        if changed.returncode or not changed.stdout.strip():
+            continue
+        try:
+            old_version = json.loads(old.stdout).get("version") if old.returncode == 0 else None
+        except ValueError:
+            old_version = None
+        if old_version == version:
+            errors.append(f"{p.name}: files changed since {base}; bump version in {manifest}")
+    return errors
+
+
 def show(skills, key, depth):
     print("  " * depth + key)
     for t in skills[key]["invokes"]:
@@ -218,13 +252,18 @@ def show(skills, key, depth):
 
 def main():
     default = pathlib.Path(__file__).resolve().parent.parent
-    repo = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else default
+    parser = argparse.ArgumentParser()
+    parser.add_argument("repo", nargs="?", type=pathlib.Path, default=default)
+    parser.add_argument("--base")
+    args = parser.parse_args()
+    repo = args.repo
     skills, errors = load(repo)
     errors += check(skills)
     profiles = load_profiles(repo)
     plugins = [p.name for p in plugin_dirs(repo)]
     errors += check_profiles(skills, profiles, plugins)
     errors += check_manifests(repo, skills)
+    errors += check_versions(repo, args.base)
     if errors:
         for e in errors:
             print("ERROR", e)
