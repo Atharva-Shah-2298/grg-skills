@@ -1,6 +1,6 @@
 ---
 name: laconic-docstrings
-description: Keep numpy docstrings in DIPY and FURY laconic, with a one-line summary and one-line parameter and return entries that state only what the signature does not, and no padding, restated types or implementation narration. Use when writing or editing a docstring, when a docstring reads long or wordy, or when asked to shorten, tighten or review docstrings.
+description: Keep numpy docstrings laconic, with a one-line summary and one-line parameter and return entries that state only what the signature does not, and no padding, restated types or implementation narration. Use when writing or editing a docstring, when a docstring reads long or wordy, or when asked to shorten, tighten or review docstrings.
 metadata:
   invokes: ""
 ---

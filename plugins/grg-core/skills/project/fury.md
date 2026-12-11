@@ -13,6 +13,9 @@
 | `API_NOTES` | the last of `git ls-files 'docs/source/migration_guide_v*.rst'` sorted with `sort -V` |
 | `CLI_DIR` | none |
 | `PEP3102_EXEMPT` | `docs/`, `fury/**/tests/` |
+| `PEP3102_CHECK` | `python tools/check_pep3102.py` |
+| `KWONLY` | enforced by the `enforce-pep3102-defaults` pre-commit hook |
+| `PARAM_ENTRY` | `name : type` for required parameters, `name : type, optional` for defaulted ones |
 | `KW_DECORATOR` | none |
 | `ALIASES` | `np`; pygfx, wgpu, rendercanvas and jinja2 names come from `fury.lib`, never imported directly |
 | `REUSABLE_INPUTS` | arrays, colors, vertices and faces, affines, actors, scenes, paths |
@@ -21,9 +24,10 @@
 | `CORE_DIRS` | `fury/geometry.py` and `fury/transform.py` for math and geometry, `fury/colormap.py` for colors, `fury/utils.py` when domain-free |
 | `OPTPKG` | `optional_package` from `fury.optpkg` |
 | `TEST_DATA` | synthetic arrays, or files shipped in `fury/data/files` (`fury.data.DATA_DIR`, e.g. `repulsion100.npz`); never `fetch_*` or `read_viz_*` |
+| `TEST_FILE` | `fury/<subpackage>/tests/test_<module>.py`, or `fury/tests/test_<module>.py` for top-level modules |
 | `RNG` | `np.random.default_rng(<fixed seed>)` created inside the test |
 | `COMMIT_LEN` | 15 to 78 chars |
-| `COMMIT_CODES_EXTRA` | `WIP` (work in progress, not ready for merge) |
+| `COMMIT_CODES` | the table plus `WIP` (work in progress, not ready for merge) |
 | `COMMENT_FILES` | `*.py` (`#` comments), `*.wgsl` (`//` comments) |
 | `SKIP` | `develop/module-functions` |
 | `PACKS` | `grg-fury` |

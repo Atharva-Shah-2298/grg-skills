@@ -1,6 +1,6 @@
 ---
 name: check-tutorials
-description: Find DIPY or FURY tutorials (DIPY doc/examples scripts and doc/interfaces CLI pages, FURY docs/examples scripts) whose code, printed values, rendered figures, saved files or prose change because of a code change, then update or flag them. Use when a change touches a public function, class, parameter, default, output or CLI option, or when asked which tutorials a change affects.
+description: Find a project's tutorials, examples and CLI doc pages whose code, printed values, rendered figures, saved files or prose change because of a code change, then update or flag them. Use when a change touches a public function, class, parameter, default, output or CLI option, or when asked which tutorials a change affects.
 metadata:
   invokes: project
 ---

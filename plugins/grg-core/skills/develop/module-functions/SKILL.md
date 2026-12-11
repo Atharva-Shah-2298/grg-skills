@@ -1,6 +1,6 @@
 ---
 name: module-functions
-description: Write a helper that uses neither self nor cls as a module-level function instead of a staticmethod, because DIPY is a function library and the class adds nothing. Use when writing or reviewing a DIPY method that does not touch instance or class state.
+description: Write a helper that uses neither self nor cls as a module-level function instead of a staticmethod, because in a function library the class adds nothing. Use when writing or reviewing a method that does not touch instance or class state.
 metadata:
   invokes: develop/public-api
 ---
@@ -18,7 +18,7 @@ metadata:
 2. Name and expose it per `public-api` rules 1-4: public by default, private only for a rule 3 reason.
 3. Callers call the function directly: `get_voxel_size(affine)`, never `self._get_voxel_size(affine)`, `Class._get_voxel_size(affine)` or a class attribute alias such as `get_voxel_size = staticmethod(get_voxel_size)`.
 4. Allowed as methods: `@classmethod`s that use `cls` (alternate constructors, workflow `get_short_name`); methods a subclass overrides; methods a protocol or base class requires (`__call__`, abstract methods).
-5. Existing `@staticmethod`s and self-free methods stay as they are: never move, rename or wrap them. Public ones are API, for example `StatefulTractogram.are_compatible`.
+5. Existing `@staticmethod`s and self-free methods stay as they are: never move, rename or wrap them. Public ones are API, for example DIPY's `StatefulTractogram.are_compatible`.
 
 ## Steps
 1. Methods = `def`s inside a `class` that the diff adds (`write`: your changes; `check`: the diff `review` gives). Find the decorated ones with `git diff -U0 <base> -- <files> | grep -n "^+.*@staticmethod"`.

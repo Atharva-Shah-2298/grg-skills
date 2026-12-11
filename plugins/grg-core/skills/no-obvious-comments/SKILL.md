@@ -1,6 +1,6 @@
 ---
 name: no-obvious-comments
-description: Delete comments in DIPY or FURY code (`#` in Python, `//` in FURY WGSL) that restate what the code already says (`# Return solution`, `# Initialize F1`, `# Loop over voxels`) and keep a comment only when the code alone leaves its reason, source or constraint unclear. Use when writing or reviewing DIPY or FURY code with comments, or when asked to remove redundant, noisy or obvious comments.
+description: Delete code comments (`#` in Python, `//` in WGSL) that restate what the code already says (`# Return solution`, `# Initialize F1`, `# Loop over voxels`) and keep a comment only when the code alone leaves its reason, source or constraint unclear. Use when writing or reviewing code with comments, or when asked to remove redundant, noisy or obvious comments.
 metadata:
   invokes: project
 ---

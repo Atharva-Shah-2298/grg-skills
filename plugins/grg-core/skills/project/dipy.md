@@ -13,6 +13,9 @@
 | `API_NOTES` | `doc/api_changes.rst` |
 | `CLI_DIR` | `dipy/workflows/` |
 | `PEP3102_EXEMPT` | `doc/`, `dipy/workflows/`, tests |
+| `PEP3102_CHECK` | `python tools/check_pep3102.py` |
+| `KWONLY` | enforced by the `enforce-pep3102-defaults` pre-commit hook |
+| `PARAM_ENTRY` | `name : type` for required parameters, `name : type, optional` for defaulted ones |
 | `KW_DECORATOR` | `@warning_for_keywords()` from `dipy.utils.deprecator` |
 | `ALIASES` | `np`, `nib`, `npt`, `sp` |
 | `REUSABLE_INPUTS` | arrays, affines, gtabs, spheres, streamlines, paths |
@@ -21,9 +24,10 @@
 | `CORE_DIRS` | `dipy/core/` for math and geometry, `dipy/utils/` when domain-free (arrays, I/O, parallelism) |
 | `OPTPKG` | `optional_package` from `dipy.utils.optpkg` |
 | `TEST_DATA` | `get_fnames` names whose files ship in `dipy/data/files`, e.g. `small_101D` |
+| `TEST_FILE` | `dipy/<subpackage>/tests/test_<module>.py` |
 | `RNG` | `@set_random_number_generator()` from `dipy.testing.decorators` and its injected `rng` |
 | `COMMIT_LEN` | at most 72 chars |
-| `COMMIT_CODES_EXTRA` | none |
+| `COMMIT_CODES` | the table |
 | `COMMENT_FILES` | `*.py`, `*.pyx`, `*.pxd` (`#` comments) |
 | `SKIP` | none |
 | `PACKS` | none |

@@ -8,13 +8,13 @@ metadata:
 # Test design
 
 ## Invokes
-- `project` (invoke skill `project`): first, for `$PKG`, `$OPTPKG`, `$TEST_DATA`, `$RNG` and the profile's `test-design` section.
+- `project` (invoke skill `project`): first, for `$PKG`, `$OPTPKG`, `$TEST_DATA`, `$TEST_FILE`, `$RNG` and the profile's `test-design` section.
 
 ## Mode
 `write` (from `develop`, before the code exists): tests must fail first. `assess` (from `review`, one function and its tests): never edit.
 
 ## Rules
-1. Mirrored file: `$PKG/<path>/foo.py` -> `$PKG/<path>/tests/test_foo.py`; reuse its fixtures and helpers.
+1. Test file: $TEST_FILE; reuse its fixtures and helpers.
 2. Real code only: call the public entry point (function, model `fit`/`predict`, workflow `run`, actor or UI constructor) and let it reach the changed code through its real callees. Never `unittest.mock`, `MagicMock`, `monkeypatch.setattr`, spies or capturing wrappers, stub or fake classes standing in for project code, or asserting that something was called. Inputs may be set with `tmp_path` and `monkeypatch.setenv`/`delenv`/`chdir`.
 3. A path that needs a missing optional dependency, a GPU or a download: guard it with the module's existing `pytest.mark.skipif(not have_<pkg>, reason=...)` ($OPTPKG); never fake it.
 4. No duplication:
@@ -22,8 +22,8 @@ metadata:
    - never copy production code or helpers into tests: import them, or use the project's testing helpers and the existing fixtures;
    - one assertion lives in one test: merge cases that differ only in input with `pytest.mark.parametrize`, share setup through fixtures.
 5. One test per requirement R<n>, plus each `Edge:` case from `clarify` (empty, None, NaN/inf, out of range, invalid input raising `ValueError`). Assert values, shapes, dtypes, errors and warnings (`pytest.warns(..., match=...)`); never subprocesses.
-6. Unit tests (one function, helper or util): synthetic arrays of a few voxels, under 1 s each. Feature tests (a model fit, pipeline or workflow end to end): one per feature path, smallest bundled data ($TEST_DATA), under 10 s each. Never download data.
-7. Randomness: $RNG. Floats: `npt.assert_allclose` with explicit `rtol` or `atol`.
+6. Unit tests (one function, helper or util): synthetic inputs of a few elements, under 1 s each. Feature tests (a model fit, pipeline or workflow end to end): one per feature path, smallest bundled data ($TEST_DATA), under 10 s each. Never download data.
+7. Randomness: $RNG. Floats: `assert_allclose` from `numpy.testing` with explicit `rtol` or `atol`.
 
 ## Steps
 1. `write`: write the tests, run them (`python -m pytest -q <file>::<test>`) and confirm each fails for the expected reason (missing name or wrong value, not a typo or import error).
